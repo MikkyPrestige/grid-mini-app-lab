@@ -1,6 +1,6 @@
 # Scope baseline (M0.1)
 
-Status: **Proposed**, awaiting maintainer approval.
+Status: **Approved** by the maintainer, 2026-12-23.
 
 ## In the initial release
 
@@ -17,7 +17,7 @@ Status: **Proposed**, awaiting maintainer approval.
 11. Sample mini-app gallery
 12. Local Grid layout saving, including rename and delete
 13. Public developer and user documentation
-14. Cloudflare deployment of web app and API
+14. Cloudflare deployment of web app and API (one Worker, ADR-0002)
 
 ## Deferred (not release blockers)
 
@@ -37,8 +37,7 @@ Status: **Proposed**, awaiting maintainer approval.
 
 | Decision | Needed by |
 | --- | --- |
-| Provider connection approach (ADR-0001) | M3 |
-| Hosting product (ADR-0002) | M1 |
+| Prototype confirming the provider approach (ADR-0001) | Before M2 |
 | Grid behaviour reference, starting from LSP28 | M2.1 |
 | Mock responses to signing and transaction requests | M4.1 |
 | How blocked embedding is detected | M3.5 |

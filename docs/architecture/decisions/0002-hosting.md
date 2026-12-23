@@ -1,6 +1,6 @@
 # ADR-0002: Web hosting
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-23
 - Decision owners: Project maintainer
 
@@ -12,7 +12,7 @@ The planning documents specify Cloudflare Pages. Cloudflare now recommends Worke
 2. One Worker serving static assets and the API.
 
 ## Decision
-Proposed: option 2. Keeps `apps/web` and `apps/api` separate in the repository.
+Option 2. Keeps `apps/web` and `apps/api` separate in the repository.
 
 ## Consequences
 - One deployment and a same-origin API.

@@ -12,7 +12,7 @@ Existing mini-apps use `@lukso/up-provider`. A Lab-specific message protocol wou
 2. The Lab acts as a parent page using `createUPProviderConnector`, backed by a deterministic mock provider.
 
 ## Decision
-Proposed: option 2, subject to a prototype with an unmodified mini-app in a sandboxed iframe.
+Option 2, approved by the maintainer. Stays Proposed until a prototype with an unmodified mini-app in a sandboxed iframe succeeds.
 
 ## Consequences
 - The Lab depends on the package's connector behaviour.
