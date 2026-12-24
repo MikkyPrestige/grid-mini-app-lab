@@ -9,13 +9,13 @@ pnpm install
 pnpm typecheck
 pnpm lint
 pnpm build
-pnpm dev        # http://localhost:5173
+pnpm dev        # web on :5173, Worker on :8787
 ```
 
 | Path | Purpose |
 | --- | --- |
 | `apps/web` | Web application (Vite, React, Tailwind, React Router) |
-| `apps/api` | Cloudflare Worker (configured in M1.3) |
+| `apps/api` | Cloudflare Worker (serves the web build and the API) |
 | `packages/types` | Shared TypeScript contracts |
 | `packages/schemas` | Runtime validation schemas |
 | `packages/shared` | Framework-neutral helpers |
