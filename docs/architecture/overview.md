@@ -33,7 +33,7 @@ frame messages, configuration, saved data) is validated at runtime.
 ## Related
 
 - [State and persistence](state.md)
-- [Provider connection (ADR-0001, not yet proven)](decisions/0001-provider-connection.md)
+- [Provider connection (ADR-0001)](decisions/0001-provider-connection.md)
 - [Configuration](../configuration.md)
 
 ## Known gaps
