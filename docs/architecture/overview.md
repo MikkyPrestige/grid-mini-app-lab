@@ -32,6 +32,7 @@ frame messages, configuration, saved data) is validated at runtime.
 
 ## Related
 
+- [Grid behaviour reference](../simulator/grid-reference.md)
 - [State and persistence](state.md)
 - [Provider connection (ADR-0001)](decisions/0001-provider-connection.md)
 - [Configuration](../configuration.md)
