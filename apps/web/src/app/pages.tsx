@@ -5,7 +5,9 @@ export function HomePage() {
   return (
     <>
       <h1 className="text-2xl font-semibold">Workspace</h1>
-      <p className="text-muted-foreground mt-2">In development. No testing tools are available yet.</p>
+      <p className="text-muted-foreground mt-2">
+        In development. No testing tools are available yet.
+      </p>
     </>
   );
 }

@@ -1,6 +1,10 @@
 import type { ApiErrorCode, ApiFailure, ApiSuccess } from '@grid-lab/types';
 
-function json(body: ApiSuccess<unknown> | ApiFailure, status: number, headers?: Record<string, string>): Response {
+function json(
+  body: ApiSuccess<unknown> | ApiFailure,
+  status: number,
+  headers?: Record<string, string>,
+): Response {
   return Response.json(body, {
     status,
     headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },

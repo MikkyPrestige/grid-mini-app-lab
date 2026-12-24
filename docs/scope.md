@@ -35,11 +35,11 @@ Status: **Approved** by the maintainer, 2026-12-23.
 
 ## Open decisions
 
-| Decision | Needed by |
-| --- | --- |
+| Decision                                              | Needed by |
+| ----------------------------------------------------- | --------- |
 | Prototype confirming the provider approach (ADR-0001) | Before M2 |
-| Grid behaviour reference, starting from LSP28 | M2.1 |
-| Mock responses to signing and transaction requests | M4.1 |
-| How blocked embedding is detected | M3.5 |
-| Which LSP patterns are checked | M5.5 |
-| AI model and rate limiting | M6 |
+| Grid behaviour reference, starting from LSP28         | M2.1      |
+| Mock responses to signing and transaction requests    | M4.1      |
+| How blocked embedding is detected                     | M3.5      |
+| Which LSP patterns are checked                        | M5.5      |
+| AI model and rate limiting                            | M6        |

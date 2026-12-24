@@ -1,15 +1,21 @@
-import js from "@eslint/js";
-import { defineConfig, globalIgnores } from "eslint/config";
-import reactHooks from "eslint-plugin-react-hooks";
-import globals from "globals";
-import tseslint from "typescript-eslint";
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(["**/dist/**", "**/.wrangler/**", "scripts/**"]),
+  globalIgnores([
+    '**/dist/**',
+    '**/.wrangler/**',
+    'scripts/**',
+    '**/playwright-report/**',
+    '**/test-results/**',
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["apps/web/src/**/*.{ts,tsx}"],
+    files: ['apps/web/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
   },
