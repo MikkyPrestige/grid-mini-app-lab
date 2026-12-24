@@ -20,4 +20,6 @@ Never persist submitted code, diagnostic logs, AI prompts or secrets.
 | `newer`                   | Written by a later release: kept until the user resets                    |
 | `unavailable`             | The browser blocks storage: nothing persists                              |
 
-The layout schema and its store are added with the Grid model (M2.3, M2.7).
+Saved layouts live under `grid-lab:layouts`, schema version 1
+(`apps/web/src/features/grid/library.ts`). Every change is saved as it happens. With the Lab open in
+two browser tabs, the last change wins.

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/utils/cn';
 import { useGridStore } from './grid-store';
+import { LayoutTabs } from './layout-tabs';
 import { GRID, toPixels, type Box } from './layout';
 import { getPreset, PRESETS } from './presets';
 import { snapSteps } from './resize';
@@ -58,6 +59,7 @@ export function GridCanvas() {
 
   return (
     <div className="mx-auto w-full max-w-[880px]">
+      <LayoutTabs />
       <fieldset className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <legend className="sr-only">Viewport</legend>
         {PRESETS.map((preset) => (
