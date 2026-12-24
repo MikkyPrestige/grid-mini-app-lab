@@ -1,12 +1,12 @@
+import { GridCanvas, TileDetails } from '../grid/grid-canvas';
+
 export function WorkspacePage() {
   return (
     <>
       <h1 className="sr-only">Workspace</h1>
       <div className="flex flex-1 flex-col lg:flex-row">
-        <section aria-label="Grid" className="grid min-h-80 flex-1 place-content-center p-6">
-          <p className="border-border text-muted-foreground max-w-xs border border-dashed p-8 text-center">
-            The Grid is empty. Adding tiles is not available yet.
-          </p>
+        <section aria-label="Grid" className="min-w-0 flex-1 p-4 lg:p-6">
+          <GridCanvas />
         </section>
         <aside
           aria-labelledby="tile-heading"
@@ -15,7 +15,7 @@ export function WorkspacePage() {
           <h2 id="tile-heading" className="font-semibold">
             Selected tile
           </h2>
-          <p className="text-muted-foreground mt-2 text-sm">No tile selected.</p>
+          <TileDetails />
         </aside>
       </div>
       <Panel title="Events" text="No provider events. The mock provider is not available yet." />
