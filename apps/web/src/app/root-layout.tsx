@@ -36,7 +36,16 @@ export function RootLayout() {
         <Outlet />
       </main>
       <footer className="border-border text-muted-foreground bg-surface border-t px-4 py-2 text-xs">
-        Independent community project. Not affiliated with or endorsed by LUKSO.
+        Built for the{' '}
+        <a
+          href="https://lukso.network"
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary font-semibold underline"
+        >
+          LUKSO
+        </a>{' '}
+        ecosystem. Independent community tool.
       </footer>
     </div>
   );
