@@ -8,6 +8,7 @@ Requires Node.js 24 and pnpm 11 (`npm install -g pnpm@11.29.0`).
 pnpm install
 pnpm typecheck
 pnpm lint
+pnpm test
 pnpm build
 pnpm dev        # web on :5173, Worker on :8787
 ```
