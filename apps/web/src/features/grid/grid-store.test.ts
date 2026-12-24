@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sampleLayout, useGridStore } from './grid-store';
+import { fromLibrary, useGridStore } from './grid-store';
+import { defaultLibrary } from './library';
 
 const state = () => useGridStore.getState();
 const ids = () => state().layout.tiles.map((tile) => tile.id);
 
-beforeEach(() => useGridStore.setState({ layout: sampleLayout, selectedId: null }));
+beforeEach(() => useGridStore.setState(fromLibrary(defaultLibrary)));
 
 describe('grid store', () => {
   it('adds a selected tile and removes it', () => {
@@ -34,5 +35,25 @@ describe('grid store', () => {
     state().resizeTile('1', 4, 1);
     state().setColumns(3);
     expect(state().layout.tiles[0]?.width).toBe(3);
+  });
+});
+
+describe('saved layouts', () => {
+  it('keeps each layout separate', () => {
+    state().createLayout();
+    state().renameLayout('  Games  ');
+    state().addTile();
+    expect(state().layout).toMatchObject({ title: 'Games', tiles: [{ id: '1' }] });
+    state().openLayout('1');
+    expect(ids()).toEqual(['1', '2', '3', '4']);
+    state().openLayout('2');
+    expect(ids()).toEqual(['1']);
+  });
+
+  it('ignores blank names and never deletes the last layout', () => {
+    state().renameLayout('   ');
+    state().deleteLayout();
+    expect(state().layouts).toHaveLength(1);
+    expect(state().layout.title).toBe('Sample');
   });
 });
