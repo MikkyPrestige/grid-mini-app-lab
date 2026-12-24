@@ -6,7 +6,7 @@ An open-source, browser-based environment for previewing, testing and debugging 
 
 ## Status
 
-**Pre-development.** No application features are implemented yet.
+**Early development.** The technical foundation is in place. No testing features are implemented yet.
 
 ## Planned for the first release
 
@@ -18,6 +18,18 @@ An open-source, browser-based environment for previewing, testing and debugging 
 - Sample mini-app gallery and documentation
 
 See [docs/scope.md](docs/scope.md) for the scope baseline.
+
+## Quick start
+
+With Node.js 24 and pnpm 11:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+See [local development](docs/setup/local-development.md) and the
+[architecture overview](docs/architecture/overview.md).
 
 ## Contributing
 

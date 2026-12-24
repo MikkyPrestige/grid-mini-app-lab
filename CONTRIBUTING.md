@@ -1,44 +1,23 @@
 # Contributing
 
-## Local setup
-
-Requires Node.js 24 and pnpm 11 (`npm install -g pnpm@11.29.0`).
-
-```bash
-pnpm install
-pnpm typecheck
-pnpm format:check   # fix with: pnpm format
-pnpm lint
-pnpm test
-pnpm build
-pnpm dev        # web on :5173, Worker on :8787
-```
-
-| Path               | Purpose                                               |
-| ------------------ | ----------------------------------------------------- |
-| `apps/web`         | Web application (Vite, React, Tailwind, React Router) |
-| `apps/api`         | Cloudflare Worker (serves the web build and the API)  |
-| `packages/types`   | Shared TypeScript contracts                           |
-| `packages/schemas` | Runtime validation schemas                            |
-| `packages/shared`  | Framework-neutral helpers                             |
-
-### Browser tests
-
-Install the browsers once, then run the tests against the local Worker:
-
-```bash
-pnpm --filter @grid-lab/web exec playwright install
-pnpm test:e2e
-```
-
-Stop `pnpm dev` first, so the tests use a fresh build. Automated accessibility checks do not replace keyboard and screen-reader testing.
+Set up the project with the [local development guide](docs/setup/local-development.md), and read the
+[architecture overview](docs/architecture/overview.md).
 
 ## Workflow
 
 1. Check existing issues before starting work.
 2. Open an issue first for significant features or architectural changes.
-3. Fork, create a focused branch, and keep pull requests small.
-4. Include tests and documentation updates with behaviour changes.
-5. Never commit secrets or personal data.
+3. Fork and create a focused branch such as `feat/...`, `fix/...` or `docs/...`.
+4. Write commit messages with a type prefix (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`).
+5. Open a small pull request that links its issue (`Closes #n`). CI must pass.
+6. Include tests and documentation updates with behaviour changes.
+7. Never commit secrets or personal data.
 
 Check [docs/scope.md](docs/scope.md) before proposing features. Deferred items need an explicit scope decision.
+
+## Conventions
+
+- TypeScript strict mode. Avoid `any`; validate untyped input.
+- File names are `kebab-case`; components and types `PascalCase`; variables and functions `camelCase`.
+- Keep feature code in its feature. Move code to `packages/` only when both apps need it.
+- Unit tests sit beside the code as `*.test.ts`; browser tests live in `apps/web/tests`.
