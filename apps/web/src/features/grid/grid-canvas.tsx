@@ -1,4 +1,4 @@
-import { useCallback, useState, type PointerEvent } from 'react';
+import { useCallback, useRef, useState, type PointerEvent } from 'react';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/utils/cn';
 import { useGridStore } from './grid-store';
@@ -24,13 +24,22 @@ export function GridCanvas() {
   const cell = (GRID.maxWidth - GRID.gap * (columns - 1)) / columns;
   const step = Math.round(Math.floor(cell) * GRID.stepRatio.columns);
 
-  // Corner dragging. The panel's size buttons are the keyboard equivalent.
+  // Corner dragging; the panel's size buttons are the keyboard equivalent. Sizes are measured from
+  // where the drag began, because a widened tile can move to another row while being dragged.
+  const start = useRef({ x: 0, y: 0, width: 0, height: 0 });
+
+  function beginDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!selected) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const { width, height } = selected;
+    start.current = { x: event.clientX, y: event.clientY, width, height };
+  }
+
   function drag(event: PointerEvent<HTMLDivElement>) {
     if (!selected || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    const origin = event.currentTarget.parentElement?.getBoundingClientRect();
-    if (!origin) return;
-    const width = (event.clientX - origin.left) / scale - selected.x;
-    const height = (event.clientY - origin.top) / scale - selected.y;
+    const direction = event.currentTarget.dataset.side === 'left' ? -1 : 1;
+    const width = start.current.width + (direction * (event.clientX - start.current.x)) / scale;
+    const height = start.current.height + (event.clientY - start.current.y) / scale;
     resizeTile(
       selected.id,
       Math.round((width + GRID.gap) / (cell + GRID.gap)),
@@ -92,19 +101,27 @@ export function GridCanvas() {
             </span>
           </button>
         ))}
-        {selected && (
-          <div
-            aria-hidden="true"
-            data-testid="resize-handle"
-            onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
-            onPointerMove={drag}
-            className="bg-accent absolute size-5 cursor-nwse-resize touch-none rounded-sm"
-            style={{
-              left: (selected.x + selected.width) * scale - 20,
-              top: (selected.y + selected.height) * scale - 20,
-            }}
-          />
-        )}
+        {selected &&
+          (['left', 'right'] as const).map((side) => (
+            <div
+              key={side}
+              aria-hidden="true"
+              data-testid={`resize-${side}`}
+              onPointerDown={beginDrag}
+              data-side={side}
+              onPointerMove={drag}
+              className={cn(
+                'bg-accent absolute size-5 touch-none rounded-sm',
+                side === 'left' ? 'cursor-nesw-resize' : 'cursor-nwse-resize',
+              )}
+              style={{
+                left:
+                  (selected.x + (side === 'right' ? selected.width : 0)) * scale -
+                  (side === 'right' ? 20 : 0),
+                top: (selected.y + selected.height) * scale - 20,
+              }}
+            />
+          ))}
       </div>
     </div>
   );
