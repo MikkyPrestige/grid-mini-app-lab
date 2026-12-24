@@ -6,10 +6,12 @@ import { LayoutTabs } from './layout-tabs';
 import { GRID, toPixels, type Box } from './layout';
 import { getPreset, PRESETS } from './presets';
 import { snapSteps } from './resize';
-import { CORNERS, useCornerResize, type Corner } from './use-corner-resize';
+import { CORNERS, type Corner } from './corners';
+import { dropIndex, moveInList } from './move';
+import { followsDrag, useDrag } from './use-drag';
 
 export function GridCanvas() {
-  const { layout, selectedId, select, setColumns, addTile, resizeTile } = useGridStore();
+  const { layout, selectedId, select, setColumns, addTile, resizeTile, moveTile } = useGridStore();
   const { presetId, setPreset } = useGridStore();
   const { mode, area } = getPreset(presetId);
   const stacked = mode === 'stacked';
@@ -50,12 +52,35 @@ export function GridCanvas() {
     };
   }
 
-  const { drag, handlers } = useCornerResize((box, corner, dx, dy) => {
+  const resize = useDrag<{ box: Box; corner: Corner }>(({ box, corner }, dx, dy) => {
     const next = preview(box, corner, dx, dy);
     resizeTile(box.id, next.columns, next.rows);
     select(box.id);
   });
-  const outline = drag && preview(drag.box, drag.corner, drag.dx, drag.dy);
+  const outline =
+    resize.drag &&
+    preview(resize.drag.item.box, resize.drag.item.corner, resize.drag.dx, resize.drag.dy);
+
+  // Moving a tile reorders the list, so the other tiles make room while it is dragged.
+  const targetIndex = (box: Box, dx: number, dy: number) =>
+    dropIndex(layout, box.id, mode, area, {
+      x: box.x + box.width / 2 + dx / scale,
+      y: box.y + box.height / 2 + dy / scale,
+    });
+  const move = useDrag<Box>((box, dx, dy) => {
+    const from = layout.tiles.findIndex((tile) => tile.id === box.id);
+    moveTile(box.id, targetIndex(box, dx, dy) - from);
+    select(box.id);
+  });
+  const moving = move.drag;
+  const arranged = moving
+    ? toPixels(
+        moveInList(layout, moving.item.id, targetIndex(moving.item, moving.dx, moving.dy)),
+        mode,
+        area,
+      )
+    : boxes;
+  const landing = moving && arranged.find((box) => box.id === moving.item.id);
 
   return (
     <div className="mx-auto w-full max-w-[880px]">
@@ -106,13 +131,22 @@ export function GridCanvas() {
         <div className="relative mx-auto" style={{ width: area * scale, height: bottom * scale }}>
           {boxes.map((box) => {
             const selected = box.id === selectedId;
+            const dragged = moving?.item.id === box.id;
+            // Tiles are rendered in their old order so the dragged element keeps the pointer.
+            const at = arranged.find((item) => item.id === box.id) ?? box;
+            const drag = move.handlers(box);
             return (
               <div
                 key={box.id}
-                className="group absolute"
+                className={cn(
+                  'group absolute',
+                  dragged
+                    ? 'z-20 opacity-80'
+                    : moving && 'transition-all duration-150 motion-reduce:transition-none',
+                )}
                 style={{
-                  left: box.x * scale,
-                  top: box.y * scale,
+                  left: dragged ? box.x * scale + moving.dx : at.x * scale,
+                  top: dragged ? box.y * scale + moving.dy : at.y * scale,
                   width: box.width * scale,
                   height: box.height * scale,
                 }}
@@ -120,10 +154,18 @@ export function GridCanvas() {
                 <button
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => select(selected ? null : box.id)}
+                  {...drag}
+                  // On touch, only a selected tile drags, so swiping the others still scrolls.
+                  onPointerDown={(event) => {
+                    if (event.pointerType !== 'touch' || selected) drag.onPointerDown(event);
+                  }}
+                  onClick={(event) => {
+                    if (!followsDrag(event)) select(selected ? null : box.id);
+                  }}
                   className={cn(
-                    'bg-surface border-border flex size-full cursor-pointer flex-col items-center justify-center rounded-lg border',
-                    selected && 'border-accent border-2',
+                    'bg-surface border-border flex size-full cursor-grab flex-col items-center justify-center rounded-lg border',
+                    selected && 'border-accent touch-none border-2',
+                    dragged && 'cursor-grabbing shadow-lg',
                   )}
                 >
                   <span className="text-sm font-semibold">Tile {box.id}</span>
@@ -137,7 +179,7 @@ export function GridCanvas() {
                     key={corner}
                     aria-hidden="true"
                     data-testid={`resize-${corner}-${box.id}`}
-                    {...handlers(box, corner)}
+                    {...resize.handlers({ box, corner })}
                     // 32 px grab area around a smaller visible square.
                     className={cn(
                       'absolute flex size-8 touch-none p-1.5',
@@ -152,6 +194,18 @@ export function GridCanvas() {
               </div>
             );
           })}
+          {landing && (
+            <div
+              data-testid="move-outline"
+              className="border-accent bg-accent/10 pointer-events-none absolute rounded-lg border-2 border-dashed"
+              style={{
+                left: landing.x * scale,
+                top: landing.y * scale,
+                width: landing.width * scale,
+                height: landing.height * scale,
+              }}
+            />
+          )}
           {outline && (
             <div
               data-testid="resize-outline"

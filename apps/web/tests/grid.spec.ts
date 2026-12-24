@@ -88,3 +88,24 @@ test('controls fit a 320 px screen', async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('a dragged tile makes the others move before it is dropped', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 1600 });
+  await page.goto('/');
+  const first = page.getByRole('button', { name: /^Tile 1/ });
+  const third = page.getByRole('button', { name: /^Tile 3/ });
+  const from = await third.boundingBox();
+  const to = await first.boundingBox();
+  if (!from || !to) throw new Error('Tiles are not visible');
+
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await expect(page.getByTestId('move-outline')).toBeVisible();
+  await expect.poll(async () => (await first.boundingBox())?.x).toBeGreaterThan(to.x + 20);
+  await page.mouse.up();
+
+  await expect(page.getByTestId('move-outline')).toHaveCount(0);
+  await expect(third).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await third.boundingBox())?.x).toBeCloseTo(to.x, 0);
+});
