@@ -4,11 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@grid-lab/schemas": "workspace:*",
     "@grid-lab/shared": "workspace:*",
     "@grid-lab/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "~5.20261208.1",
+    "@grid-lab/web": "workspace:*",
+    "wrangler": "~4.172.1"
   }
 }
