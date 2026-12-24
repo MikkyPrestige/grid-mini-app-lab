@@ -1,4 +1,5 @@
-import { GridCanvas, TileDetails } from '../grid/grid-canvas';
+import { GridCanvas } from '../grid/grid-canvas';
+import { TilePanel } from '../grid/tile-panel';
 
 export function WorkspacePage() {
   return (
@@ -15,7 +16,7 @@ export function WorkspacePage() {
           <h2 id="tile-heading" className="font-semibold">
             Selected tile
           </h2>
-          <TileDetails />
+          <TilePanel />
         </aside>
       </div>
       <Panel title="Events" text="No provider events. The mock provider is not available yet." />
