@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { parseLayout, type Layout } from './layout';
+import type { PresetId } from './presets';
 
 /** Starting layout until saved layouts (M2.7) exist. Ids double as the visible tile numbers. */
 export const sampleLayout: Layout = {
@@ -16,6 +17,8 @@ export const sampleLayout: Layout = {
 interface GridState {
   layout: Layout;
   selectedId: string | null;
+  presetId: PresetId;
+  setPreset(id: PresetId): void;
   select(id: string | null): void;
   setColumns(columns: number): void;
   addTile(): void;
@@ -32,6 +35,8 @@ export const useGridStore = create<GridState>()((set) => {
   return {
     layout: sampleLayout,
     selectedId: null,
+    presetId: 'desktop',
+    setPreset: (presetId) => set({ presetId }),
     select: (selectedId) => set({ selectedId }),
     setColumns: (gridColumns) => edit((layout) => ({ ...layout, gridColumns })),
     addTile: () => {

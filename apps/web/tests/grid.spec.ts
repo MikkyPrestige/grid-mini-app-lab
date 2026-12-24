@@ -56,3 +56,20 @@ test('a right-column tile can be widened from its left corner', async ({ page })
   await page.mouse.up();
   await expect(tile).toContainText('880 × 664');
 });
+
+test('phone viewports stack tiles at the observed size', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Phone, 412' }).check();
+  await expect(page.getByRole('button', { name: /^Tile 1/ })).toContainText('380 × 213');
+  await expect(page.getByRole('button', { name: /^Tile 2/ })).toContainText('380 × 442');
+});
+
+test('controls fit a 320 px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Tile 1/ }).click();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
