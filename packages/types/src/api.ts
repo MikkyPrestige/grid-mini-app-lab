@@ -1,4 +1,4 @@
-export type ApiErrorCode = 'NOT_FOUND' | 'METHOD_NOT_ALLOWED';
+export type ApiErrorCode = 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'INVALID_CONFIG';
 
 export interface ApiSuccess<T> {
   ok: true;

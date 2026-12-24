@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const apiFailureSchema = z.object({
   ok: z.literal(false),
   error: z.object({
-    code: z.enum(['NOT_FOUND', 'METHOD_NOT_ALLOWED']),
+    code: z.enum(['NOT_FOUND', 'METHOD_NOT_ALLOWED', 'INVALID_CONFIG']),
     message: z.string(),
   }),
   requestId: z.string(),
