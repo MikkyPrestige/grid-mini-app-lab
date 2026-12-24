@@ -21,7 +21,10 @@ describe('bridgeMessageSchema', () => {
     ['another protocol version', { ...ready, version: 2 }],
     ['an extra field', { ...ready, extra: true }],
     ['a missing session', { ...ready, sessionId: undefined }],
-    ['an oversized error', { ...ready, type: 'preview:error', payload: { message: 'x'.repeat(501) } }],
+    [
+      'an oversized error',
+      { ...ready, type: 'preview:error', payload: { message: 'x'.repeat(501) } },
+    ],
     ['a non-object', 'preview:ready'],
   ])('rejects %s', (_, message) => {
     expect(bridgeMessageSchema.safeParse(message).success).toBe(false);
