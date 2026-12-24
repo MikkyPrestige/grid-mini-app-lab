@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { parseLayout, type Layout } from './layout';
 import { libraryStore, MAX_LAYOUTS, sampleLayout, type Library, type SavedLayout } from './library';
+import { moveInList } from './move';
 import type { PresetId } from './presets';
 
 /** The active layout of a library, falling back to the first one. */
@@ -30,7 +31,7 @@ interface GridState {
   addTile(): void;
   removeTile(id: string): void;
   resizeTile(id: string, width: number, height: number): void;
-  moveTile(id: string, by: -1 | 1): void;
+  moveTile(id: string, by: number): void;
 }
 
 export const useGridStore = create<GridState>()((set) => {
@@ -89,14 +90,9 @@ export const useGridStore = create<GridState>()((set) => {
         tiles: layout.tiles.map((tile) => (tile.id === id ? { id, width, height } : tile)),
       })),
     moveTile: (id, by) =>
-      edit((layout) => {
-        const tiles = [...layout.tiles];
-        const from = tiles.findIndex((tile) => tile.id === id);
-        const [tile] = from < 0 ? [] : tiles.splice(from, 1);
-        if (!tile) return layout;
-        tiles.splice(Math.max(0, from + by), 0, tile);
-        return { ...layout, tiles };
-      }),
+      edit((layout) =>
+        moveInList(layout, id, layout.tiles.findIndex((tile) => tile.id === id) + by),
+      ),
   };
 });
 

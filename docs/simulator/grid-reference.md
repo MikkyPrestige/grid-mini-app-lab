@@ -39,6 +39,10 @@ One card had a 40 high title strip above its frame; the other did not. The two f
 Reported by the maintainer, not measured: a tile can be resized to the full width of the grid, and to
 at least 4 steps high. No height limit was found. The Lab's limit of 6 is its own choice.
 
+In edit mode a whole tile can also be dragged to a new place, and the others rearrange to make room
+before it is dropped. The Lab does the same by changing list order, so it can only offer places that
+the placement rule can produce.
+
 ## Simulator rules
 
 These are the Lab's choices, to be implemented in M2.3 to M2.6.
