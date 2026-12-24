@@ -1,6 +1,23 @@
 # Contributing
 
-The project is in early setup. Local development instructions will be added with the codebase.
+## Local setup
+
+Requires Node.js 24 and pnpm 11 (`npm install -g pnpm@11.29.0`).
+
+```bash
+pnpm install
+pnpm typecheck
+```
+
+| Path | Purpose |
+| --- | --- |
+| `apps/web` | Web application (configured in M1.2) |
+| `apps/api` | Cloudflare Worker (configured in M1.3) |
+| `packages/types` | Shared TypeScript contracts |
+| `packages/schemas` | Runtime validation schemas |
+| `packages/shared` | Framework-neutral helpers |
+
+## Workflow
 
 1. Check existing issues before starting work.
 2. Open an issue first for significant features or architectural changes.
