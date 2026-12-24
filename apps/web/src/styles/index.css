@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+/* Baseline tokens. The visual identity is designed in M2.2. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fbfbfa, #121314);
+  --foreground: light-dark(#17181a, #ecedee);
+  --muted-foreground: light-dark(#55595f, #a7abb1);
+  --border: light-dark(#dcdcd8, #2c2e31);
+  --primary: light-dark(#17181a, #ecedee);
+  --primary-foreground: light-dark(#fbfbfa, #121314);
+  --ring: light-dark(#1d5fd1, #7aa9ff);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+}
