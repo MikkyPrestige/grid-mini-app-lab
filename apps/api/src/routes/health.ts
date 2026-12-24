@@ -1,5 +1,7 @@
+import type { HealthStatus } from '@grid-lab/types';
 import { ok } from '../utils/response';
 
 export function health(requestId: string): Response {
-  return ok({ status: 'healthy' }, requestId);
+  const data: HealthStatus = { status: 'healthy' };
+  return ok(data, requestId);
 }

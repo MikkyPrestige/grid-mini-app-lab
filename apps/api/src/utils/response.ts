@@ -1,4 +1,6 @@
-function json(body: unknown, status: number, headers?: Record<string, string>): Response {
+import type { ApiErrorCode, ApiFailure, ApiSuccess } from '@grid-lab/types';
+
+function json(body: ApiSuccess<unknown> | ApiFailure, status: number, headers?: Record<string, string>): Response {
   return Response.json(body, {
     status,
     headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
@@ -11,7 +13,7 @@ export function ok(data: unknown, requestId: string): Response {
 
 export function fail(
   status: number,
-  code: string,
+  code: ApiErrorCode,
   message: string,
   requestId: string,
   headers?: Record<string, string>,

@@ -1,2 +1,2 @@
-// Shared TypeScript contracts are added in M1.4.
-export {};
+export type * from './api';
+export type * from './bridge';
