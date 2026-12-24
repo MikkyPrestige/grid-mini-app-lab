@@ -5,6 +5,8 @@ const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 for (const [path, heading] of [
   ['/', 'Workspace'],
+  ['/samples', 'Samples'],
+  ['/guide', 'Guide'],
   ['/missing/page', 'Page not found'],
 ] as const) {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -26,4 +28,12 @@ test('keyboard users can skip to the content', async ({ page, browserName }) => 
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('main navigation reaches each section', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['Samples', 'Guide', 'Workspace']) {
+    await page.getByRole('navigation').getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  }
 });

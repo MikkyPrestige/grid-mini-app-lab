@@ -1,22 +1,28 @@
 import { Link } from 'react-router';
 import { buttonVariants } from '@/components/ui/button-variants';
 
-export function HomePage() {
+function Page({ title, text }: { title: string; text: string }) {
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Workspace</h1>
-      <p className="text-muted-foreground mt-2">
-        In development. No testing tools are available yet.
-      </p>
-    </>
+    <div className="px-4 py-8">
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="text-muted-foreground mt-2 max-w-prose">{text}</p>
+    </div>
   );
+}
+
+export function SamplesPage() {
+  return <Page title="Samples" text="No sample mini-apps yet. They will be listed here." />;
+}
+
+export function GuidePage() {
+  return <Page title="Guide" text="The user guide has not been written yet." />;
 }
 
 export function NotFoundPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <Link to="/" className={`${buttonVariants()} mt-4`}>
+      <h1 className="px-4 pt-8 text-2xl font-semibold">Page not found</h1>
+      <Link to="/" className={`${buttonVariants()} mx-4 mt-4 self-start`}>
         Back to workspace
       </Link>
     </>

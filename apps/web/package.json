@@ -11,6 +11,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@fontsource/ibm-plex-sans": "^5.2.0",
     "@grid-lab/schemas": "workspace:*",
     "@grid-lab/shared": "workspace:*",
     "@grid-lab/types": "workspace:*",
