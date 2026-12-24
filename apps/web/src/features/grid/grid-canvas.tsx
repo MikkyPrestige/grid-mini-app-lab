@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type PointerEvent } from 'react';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/utils/cn';
 import { useGridStore } from './grid-store';
 import { GRID, toPixels } from './layout';
 
 export function GridCanvas() {
-  const { layout, selectedId, select } = useGridStore();
+  const { layout, selectedId, select, setColumns, addTile, resizeTile } = useGridStore();
   const [available, setAvailable] = useState(0);
 
   const measure = useCallback((node: HTMLDivElement) => {
@@ -18,14 +19,56 @@ export function GridCanvas() {
   const scale = Math.min(1, available / GRID.maxWidth);
   const bottom = Math.max(0, ...boxes.map((box) => box.y + box.height));
 
+  const selected = boxes.find((box) => box.id === selectedId);
+  const columns = layout.gridColumns;
+  const cell = (GRID.maxWidth - GRID.gap * (columns - 1)) / columns;
+  const step = Math.round(Math.floor(cell) * GRID.stepRatio.columns);
+
+  // Corner dragging. The panel's size buttons are the keyboard equivalent.
+  function drag(event: PointerEvent<HTMLDivElement>) {
+    if (!selected || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const origin = event.currentTarget.parentElement?.getBoundingClientRect();
+    if (!origin) return;
+    const width = (event.clientX - origin.left) / scale - selected.x;
+    const height = (event.clientY - origin.top) / scale - selected.y;
+    resizeTile(
+      selected.id,
+      Math.round((width + GRID.gap) / (cell + GRID.gap)),
+      Math.round((height + GRID.gap) / (step + GRID.gap)),
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-[880px]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          Columns
+          <select
+            value={columns}
+            onChange={(event) => setColumns(Number(event.target.value))}
+            className="bg-surface border-border h-9 rounded-md border px-2"
+          >
+            {[2, 3, 4].map((count) => (
+              <option key={count}>{count}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          id="add-tile"
+          type="button"
+          className={buttonVariants()}
+          disabled={layout.tiles.length >= 50}
+          onClick={addTile}
+        >
+          Add tile
+        </button>
+      </div>
       <p className="text-muted-foreground mb-3 text-sm">
         Desktop Grid, {layout.gridColumns} columns, shown at {Math.round(scale * 100)}%. An
         approximation of Universal Everything.
       </p>
       <div ref={measure} className="relative" style={{ height: bottom * scale }}>
-        {boxes.map((box, index) => (
+        {boxes.map((box) => (
           <button
             key={box.id}
             type="button"
@@ -42,42 +85,27 @@ export function GridCanvas() {
               height: box.height * scale,
             }}
           >
-            <span className="text-sm font-semibold">Tile {index + 1}</span>
+            <span className="text-sm font-semibold">Tile {box.id}</span>
             <span className="text-muted-foreground font-mono text-xs">
               {box.width} × {box.height}
               <span className="sr-only"> pixels</span>
             </span>
           </button>
         ))}
+        {selected && (
+          <div
+            aria-hidden="true"
+            data-testid="resize-handle"
+            onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+            onPointerMove={drag}
+            className="bg-accent absolute size-5 cursor-nwse-resize touch-none rounded-sm"
+            style={{
+              left: (selected.x + selected.width) * scale - 20,
+              top: (selected.y + selected.height) * scale - 20,
+            }}
+          />
+        )}
       </div>
     </div>
-  );
-}
-
-export function TileDetails() {
-  const { layout, selectedId } = useGridStore();
-  const index = layout.tiles.findIndex((tile) => tile.id === selectedId);
-  const tile = layout.tiles[index];
-  const box = toPixels(layout, 'columns', GRID.maxWidth)[index];
-
-  if (!tile || !box) {
-    return <p className="text-muted-foreground mt-2 text-sm">No tile selected.</p>;
-  }
-
-  const rows = [
-    ['Steps', `${tile.width} wide, ${tile.height} high`],
-    ['Tile', `${box.width} × ${box.height} px`],
-    ['Mini-app area', `${box.width - 2 * GRID.inset} × ${box.height - 2 * GRID.inset} px`],
-  ];
-
-  return (
-    <dl className="mt-2 text-sm">
-      {rows.map(([term, value]) => (
-        <div key={term} className="border-border flex justify-between gap-4 border-b py-2">
-          <dt className="text-muted-foreground">{term}</dt>
-          <dd className="font-mono">{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
