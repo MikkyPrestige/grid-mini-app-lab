@@ -1,9 +1,11 @@
-import { useCallback, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/utils/cn';
 import { useGridStore } from './grid-store';
-import { GRID, toPixels } from './layout';
+import { GRID, toPixels, type Box } from './layout';
 import { getPreset, PRESETS } from './presets';
+import { snapSteps } from './resize';
+import { CORNERS, useCornerResize, type Corner } from './use-corner-resize';
 
 export function GridCanvas() {
   const { layout, selectedId, select, setColumns, addTile, resizeTile } = useGridStore();
@@ -23,35 +25,36 @@ export function GridCanvas() {
   const scale = Math.min(1, available / area);
   const bottom = Math.max(0, ...boxes.map((box) => box.y + box.height));
 
-  const selected = boxes.find((box) => box.id === selectedId);
   const columns = stacked ? 1 : layout.gridColumns;
-  const cell = (area - GRID.gap * (columns - 1)) / columns;
-  const step = Math.round(Math.floor(cell) * GRID.stepRatio[mode]);
+  const cell = Math.floor((area - GRID.gap * (columns - 1)) / columns);
+  const step = Math.round(cell * GRID.stepRatio[mode]);
 
-  // Corner dragging; the panel's size buttons are the keyboard equivalent. Sizes are measured from
-  // where the drag began, because a widened tile can move to another row while being dragged.
-  const start = useRef({ x: 0, y: 0, width: 0, height: 0 });
-
-  function beginDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!selected) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const { width, height } = selected;
-    start.current = { x: event.clientX, y: event.clientY, width, height };
+  /** The free-form outline for a drag, and the size it will snap to. */
+  function preview(box: Box, corner: Corner, dx: number, dy: number) {
+    const sign = CORNERS[corner];
+    const saved = layout.tiles.find((tile) => tile.id === box.id);
+    const width = stacked
+      ? box.width
+      : Math.min(area, Math.max(80, box.width + (sign.x * dx) / scale));
+    const height = Math.max(80, box.height + (sign.y * dy) / scale);
+    return {
+      // The opposite corner stays put while dragging.
+      left: sign.x > 0 ? box.x : box.x + box.width - width,
+      top: sign.y > 0 ? box.y : box.y + box.height - height,
+      width,
+      height,
+      // Stacked tiles are always full width, so dragging keeps the saved width.
+      columns: stacked && saved ? saved.width : snapSteps(width, cell, columns),
+      rows: snapSteps(height, step, GRID.maxHeight),
+    };
   }
 
-  function drag(event: PointerEvent<HTMLDivElement>) {
-    if (!selected || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    const direction = event.currentTarget.dataset.side === 'left' ? -1 : 1;
-    const width = start.current.width + (direction * (event.clientX - start.current.x)) / scale;
-    const height = start.current.height + (event.clientY - start.current.y) / scale;
-    const saved = layout.tiles.find((tile) => tile.id === selected.id);
-    resizeTile(
-      selected.id,
-      // Stacked tiles are always full width, so dragging must not change the saved width.
-      stacked && saved ? saved.width : Math.round((width + GRID.gap) / (cell + GRID.gap)),
-      Math.round((height + GRID.gap) / (step + GRID.gap)),
-    );
-  }
+  const { drag, handlers } = useCornerResize((box, corner, dx, dy) => {
+    const next = preview(box, corner, dx, dy);
+    resizeTile(box.id, next.columns, next.rows);
+    select(box.id);
+  });
+  const outline = drag && preview(drag.box, drag.corner, drag.dx, drag.dy);
 
   return (
     <div className="mx-auto w-full max-w-[880px]">
@@ -99,51 +102,70 @@ export function GridCanvas() {
       </p>
       <div ref={measure}>
         <div className="relative mx-auto" style={{ width: area * scale, height: bottom * scale }}>
-          {boxes.map((box) => (
-            <button
-              key={box.id}
-              type="button"
-              aria-pressed={box.id === selectedId}
-              onClick={() => select(box.id === selectedId ? null : box.id)}
-              className={cn(
-                'bg-surface border-border absolute flex cursor-pointer flex-col items-center justify-center rounded-lg border',
-                box.id === selectedId && 'border-accent border-2',
-              )}
+          {boxes.map((box) => {
+            const selected = box.id === selectedId;
+            return (
+              <div
+                key={box.id}
+                className="group absolute"
+                style={{
+                  left: box.x * scale,
+                  top: box.y * scale,
+                  width: box.width * scale,
+                  height: box.height * scale,
+                }}
+              >
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => select(selected ? null : box.id)}
+                  className={cn(
+                    'bg-surface border-border flex size-full cursor-pointer flex-col items-center justify-center rounded-lg border',
+                    selected && 'border-accent border-2',
+                  )}
+                >
+                  <span className="text-sm font-semibold">Tile {box.id}</span>
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {box.width} × {box.height}
+                    <span className="sr-only"> pixels</span>
+                  </span>
+                </button>
+                {(Object.keys(CORNERS) as Corner[]).map((corner) => (
+                  <div
+                    key={corner}
+                    aria-hidden="true"
+                    data-testid={`resize-${corner}-${box.id}`}
+                    {...handlers(box, corner)}
+                    // 32 px grab area around a smaller visible square.
+                    className={cn(
+                      'absolute flex size-8 touch-none p-1.5',
+                      CORNERS[corner].className,
+                      !selected &&
+                        'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100',
+                    )}
+                  >
+                    <span className="bg-accent size-full rounded-sm" />
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+          {outline && (
+            <div
+              data-testid="resize-outline"
+              className="border-accent bg-accent/10 pointer-events-none absolute z-10 flex items-center justify-center rounded-lg border-2 border-dashed"
               style={{
-                left: box.x * scale,
-                top: box.y * scale,
-                width: box.width * scale,
-                height: box.height * scale,
+                left: outline.left * scale,
+                top: outline.top * scale,
+                width: outline.width * scale,
+                height: outline.height * scale,
               }}
             >
-              <span className="text-sm font-semibold">Tile {box.id}</span>
-              <span className="text-muted-foreground font-mono text-xs">
-                {box.width} × {box.height}
-                <span className="sr-only"> pixels</span>
+              <span className="bg-surface rounded px-2 py-1 font-mono text-xs">
+                {stacked ? `${outline.rows} high` : `${outline.columns} × ${outline.rows}`}
               </span>
-            </button>
-          ))}
-          {selected &&
-            (stacked ? (['right'] as const) : (['left', 'right'] as const)).map((side) => (
-              <div
-                key={side}
-                aria-hidden="true"
-                data-testid={`resize-${side}`}
-                onPointerDown={beginDrag}
-                data-side={side}
-                onPointerMove={drag}
-                className={cn(
-                  'bg-accent absolute size-5 touch-none rounded-sm',
-                  side === 'left' ? 'cursor-nesw-resize' : 'cursor-nwse-resize',
-                )}
-                style={{
-                  left:
-                    (selected.x + (side === 'right' ? selected.width : 0)) * scale -
-                    (side === 'right' ? 20 : 0),
-                  top: (selected.y + selected.height) * scale - 20,
-                }}
-              />
-            ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

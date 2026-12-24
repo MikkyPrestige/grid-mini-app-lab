@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('a tile can be selected by keyboard and shows its sizes', async ({ page }) => {
   await page.goto('/');
@@ -25,36 +25,51 @@ test('tiles can be added, resized, reordered and removed', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add tile' })).toBeFocused();
 });
 
-test('dragging the corner resizes a tile', async ({ page }) => {
-  const width = page.viewportSize()?.width ?? 1280;
-  await page.setViewportSize({ width, height: 1200 }); // Keep the whole drag on screen.
-  await page.goto('/');
-  const tile = page.getByRole('button', { name: /^Tile 1/ });
-  await tile.click();
-  const handle = await page.getByTestId('resize-right').boundingBox();
-  const size = await tile.boundingBox();
-  if (!handle || !size) throw new Error('Tile is not visible');
-  await page.mouse.move(handle.x + 10, handle.y + 10);
+async function dragCorner(page: Page, id: string, corner: string, x: number, y: number) {
+  const handle = page.getByTestId(`resize-${corner}-${id}`);
+  await page.getByRole('button', { name: new RegExp(`^Tile ${id}`) }).click();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error('Handle is not visible');
+  const tile = await page.getByRole('button', { name: new RegExp(`^Tile ${id}`) }).boundingBox();
+  if (!tile) throw new Error('Tile is not visible');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(handle.x + 10, handle.y + size.height, { steps: 8 });
-  await page.mouse.up();
-  await expect(tile).toContainText('432 × 664');
-});
+  await page.mouse.move(
+    box.x + box.width / 2 + x * tile.width,
+    box.y + box.height / 2 + y * tile.height,
+    {
+      steps: 8,
+    },
+  );
+}
 
-test('a right-column tile can be widened from its left corner', async ({ page }) => {
-  const width = page.viewportSize()?.width ?? 1280;
-  await page.setViewportSize({ width, height: 1200 });
+// Tile, corner, drag distance as a fraction of the tile, expected size after release.
+for (const [id, corner, x, y, size] of [
+  ['1', 'se', 0, 1, '432 × 664'],
+  ['2', 'sw', -0.8, 0, '880 × 664'],
+  ['3', 'ne', 0, -1, '432 × 664'],
+  ['4', 'nw', 0, -1, '880 × 664'],
+] as const) {
+  test(`the ${corner} corner resizes on release`, async ({ page }) => {
+    const width = page.viewportSize()?.width ?? 1280;
+    await page.setViewportSize({ width, height: 1600 });
+    await page.goto('/');
+    await dragCorner(page, id, corner, x, y);
+    const tile = page.getByRole('button', { name: new RegExp(`^Tile ${id}`) });
+    await expect(page.getByTestId('resize-outline')).toBeVisible();
+    await expect(tile).not.toContainText(size);
+    await page.mouse.up();
+    await expect(tile).toContainText(size);
+  });
+}
+
+test('Escape cancels a resize', async ({ page }) => {
   await page.goto('/');
-  const tile = page.getByRole('button', { name: /^Tile 2/ });
-  await tile.click();
-  const handle = await page.getByTestId('resize-left').boundingBox();
-  const size = await tile.boundingBox();
-  if (!handle || !size) throw new Error('Tile is not visible');
-  await page.mouse.move(handle.x + 10, handle.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(handle.x + 10 - size.width * 0.8, handle.y + 10, { steps: 8 });
+  await dragCorner(page, '1', 'se', 0, 1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('resize-outline')).toHaveCount(0);
   await page.mouse.up();
-  await expect(tile).toContainText('880 × 664');
+  await expect(page.getByRole('button', { name: /^Tile 1/ })).toContainText('432 × 324');
 });
 
 test('phone viewports stack tiles at the observed size', async ({ page }) => {
