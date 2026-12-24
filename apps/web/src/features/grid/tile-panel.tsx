@@ -1,14 +1,16 @@
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useGridStore } from './grid-store';
 import { GRID, toPixels } from './layout';
+import { getPreset } from './presets';
 
 const button = buttonVariants({ variant: 'outline' });
 
 export function TilePanel() {
-  const { layout, selectedId, resizeTile, moveTile, removeTile } = useGridStore();
+  const { layout, selectedId, presetId, resizeTile, moveTile, removeTile } = useGridStore();
+  const { mode, area } = getPreset(presetId);
   const index = layout.tiles.findIndex((tile) => tile.id === selectedId);
   const tile = layout.tiles[index];
-  const box = toPixels(layout, 'columns', GRID.maxWidth)[index];
+  const box = toPixels(layout, mode, area)[index];
 
   if (!tile || !box) {
     return <p className="text-muted-foreground mt-2 text-sm">No tile selected.</p>;
@@ -43,6 +45,9 @@ export function TilePanel() {
           <output className="order-2 w-6 text-center font-mono">{tile[key]}</output>
         </div>
       ))}
+      {mode === 'stacked' && (
+        <p className="text-muted-foreground">Width and columns apply to the desktop viewport.</p>
+      )}
       <dl aria-live="polite">
         {[
           ['Tile', `${box.width} × ${box.height} px`],

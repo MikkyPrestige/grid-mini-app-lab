@@ -65,3 +65,12 @@ observed.
   M3.2).
 - Only mini-app (`IFRAME`) tiles and placeholders are simulated, not text, image or social items.
 - `visibility` is ignored.
+
+## Viewport presets
+
+| Preset           | Layout  | Grid width                         |
+| ---------------- | ------- | ---------------------------------- |
+| Small phone, 360 | Stacked | 328 (derived from the 412 reading) |
+| Phone, 412       | Stacked | 380                                |
+| Tablet, 968      | Stacked | 880                                |
+| Desktop          | Columns | 880                                |
