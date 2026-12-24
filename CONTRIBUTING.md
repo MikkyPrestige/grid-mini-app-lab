@@ -7,11 +7,14 @@ Requires Node.js 24 and pnpm 11 (`npm install -g pnpm@11.29.0`).
 ```bash
 pnpm install
 pnpm typecheck
+pnpm lint
+pnpm build
+pnpm dev        # http://localhost:5173
 ```
 
 | Path | Purpose |
 | --- | --- |
-| `apps/web` | Web application (configured in M1.2) |
+| `apps/web` | Web application (Vite, React, Tailwind, React Router) |
 | `apps/api` | Cloudflare Worker (configured in M1.3) |
 | `packages/types` | Shared TypeScript contracts |
 | `packages/schemas` | Runtime validation schemas |
