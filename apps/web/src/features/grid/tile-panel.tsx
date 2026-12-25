@@ -33,7 +33,7 @@ export function TilePanel() {
               type="button"
               className={`${button} ${by < 0 ? 'order-1' : 'order-3'}`}
               aria-label={`${by < 0 ? 'Decrease' : 'Increase'} ${key}`}
-              disabled={by < 0 ? tile[key] <= 1 : tile[key] >= max}
+              aria-disabled={by < 0 ? tile[key] <= 1 : tile[key] >= max}
               onClick={() => {
                 const next = { ...tile, [key]: tile[key] + by };
                 resizeTile(tile.id, next.width, next.height);
@@ -63,7 +63,7 @@ export function TilePanel() {
         <button
           type="button"
           className={`${button} flex-1`}
-          disabled={index === 0}
+          aria-disabled={index === 0}
           onClick={() => moveTile(tile.id, -1)}
         >
           Move earlier
@@ -71,7 +71,7 @@ export function TilePanel() {
         <button
           type="button"
           className={`${button} flex-1`}
-          disabled={index === layout.tiles.length - 1}
+          aria-disabled={index === layout.tiles.length - 1}
           onClick={() => moveTile(tile.id, 1)}
         >
           Move later
