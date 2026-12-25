@@ -42,9 +42,13 @@ const savedLayoutSchema = z.object({
   }),
 });
 
-const librarySchema = z.object({
+export const librarySchema = z.object({
   activeId: z.string(),
-  layouts: z.array(savedLayoutSchema).min(1).max(MAX_LAYOUTS),
+  layouts: z
+    .array(savedLayoutSchema)
+    .min(1)
+    .max(MAX_LAYOUTS)
+    .refine((layouts) => new Set(layouts.map((saved) => saved.id)).size === layouts.length),
 });
 
 export const libraryStore = createPersistedStore<Library>(
