@@ -1,6 +1,7 @@
 # Architecture overview
 
-This describes what exists now. The planned design is in the project's planning documents.
+This describes what exists now. The planned design is in the project's planning documents, as revised
+by the [scope baseline](../scope.md).
 
 ## Runtime
 
@@ -8,8 +9,9 @@ One Cloudflare Worker ([ADR-0002](decisions/0002-hosting.md)) serves the built w
 Requests under `/api/` run the Worker code; other page requests are served from the web build,
 with `index.html` as the fallback for client-side routes.
 
-The only endpoint is `GET /api/v1/health`. The web app is a shell with a placeholder workspace and a
-not-found page. It is not deployed yet.
+The only endpoint is `GET /api/v1/health`. The web app's workspace holds the Grid simulator. The
+Events and Diagnostics panels, and the Samples and Guide pages, are placeholders. It is not deployed
+yet.
 
 ## Workspaces
 
