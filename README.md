@@ -6,18 +6,20 @@ An open-source, browser-based environment for previewing, testing and debugging 
 
 ## Status
 
-**Early development.** The technical foundation is in place. No testing features are implemented yet.
+**Early development.** The Grid simulator works, with tile editing, viewport presets and locally saved
+layouts. Mini-app preview, the mock provider and diagnostics are not built yet, and the Lab is not
+deployed.
 
 ## Planned for the first release
 
-- LUKSO Grid simulator with responsive viewports and locally saved layouts
-- Sandboxed preview of public mini-app URLs
 - Mock UP Provider with account, context and chain switching, and an event console
-- General and LUKSO-specific diagnostics
-- Opt-in AI debugging assistant
-- Sample mini-app gallery and documentation
+- Sandboxed preview of public and `localhost` mini-app URLs
+- Diagnostics, starting with provider behaviour
+- LUKSO Grid simulator with responsive viewports and locally saved layouts (built)
+- Two or three sample mini-apps and documentation
 
-See [docs/scope.md](docs/scope.md) for the scope baseline.
+An AI debugging assistant is deferred to a later release. See [docs/scope.md](docs/scope.md) for the
+scope baseline.
 
 ## Quick start
 
