@@ -17,6 +17,12 @@ export function LayoutTabs() {
     useGridStore();
   const { status, saveFailed, reset } = useStore(libraryStore);
   const [action, setAction] = useState<'rename' | 'delete' | null>(null);
+  // Which button takes focus back when a rename or delete form closes.
+  const [returnTo, setReturnTo] = useState<'rename' | 'delete' | null>(null);
+  const close = (to: 'rename' | 'delete' | null) => {
+    setAction(null);
+    setReturnTo(to);
+  };
 
   const notice =
     status === 'invalid' || status === 'newer' || status === 'unavailable'
@@ -32,7 +38,7 @@ export function LayoutTabs() {
             type="button"
             aria-current={saved.id === activeId ? 'page' : undefined}
             onClick={() => {
-              setAction(null);
+              close(null);
               openLayout(saved.id);
             }}
             className="text-muted-foreground aria-[current=page]:border-accent aria-[current=page]:text-foreground max-w-48 cursor-pointer truncate border-b-2 border-transparent py-2 font-semibold"
@@ -45,7 +51,7 @@ export function LayoutTabs() {
           className="text-primary cursor-pointer py-2"
           disabled={layouts.length >= MAX_LAYOUTS}
           onClick={() => {
-            setAction(null);
+            close(null);
             createLayout();
           }}
         >
@@ -56,13 +62,19 @@ export function LayoutTabs() {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {action === null && (
           <>
-            <button type="button" className={button} onClick={() => setAction('rename')}>
+            <button
+              type="button"
+              className={button}
+              autoFocus={returnTo === 'rename'}
+              onClick={() => setAction('rename')}
+            >
               Rename
             </button>
             <button
               type="button"
               className={button}
               disabled={layouts.length < 2}
+              autoFocus={returnTo === 'delete'}
               onClick={() => setAction('delete')}
             >
               Delete
@@ -75,7 +87,7 @@ export function LayoutTabs() {
             onSubmit={(event) => {
               event.preventDefault();
               renameLayout(String(new FormData(event.currentTarget).get('title')));
-              setAction(null);
+              close('rename');
             }}
           >
             <input
@@ -90,7 +102,7 @@ export function LayoutTabs() {
             <button type="submit" className={button}>
               Save name
             </button>
-            <button type="button" className={button} onClick={() => setAction(null)}>
+            <button type="button" className={button} onClick={() => close('rename')}>
               Cancel
             </button>
           </form>
@@ -103,12 +115,12 @@ export function LayoutTabs() {
               className={button}
               onClick={() => {
                 deleteLayout();
-                setAction(null);
+                close('rename');
               }}
             >
               Delete layout
             </button>
-            <button type="button" className={button} autoFocus onClick={() => setAction(null)}>
+            <button type="button" className={button} autoFocus onClick={() => close('delete')}>
               Cancel
             </button>
           </>
@@ -119,7 +131,16 @@ export function LayoutTabs() {
         <p role="status" className="border-accent mt-2 border-l-4 pl-3">
           {notice}{' '}
           {status === 'newer' && (
-            <button type="button" className="underline" onClick={reset}>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                reset();
+                // Keep the work on screen: save it in place of the discarded data.
+                const { layouts, activeId } = useGridStore.getState();
+                libraryStore.getState().setData({ layouts, activeId });
+              }}
+            >
               Reset saved layouts
             </button>
           )}
