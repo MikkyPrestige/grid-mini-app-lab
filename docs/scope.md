@@ -48,3 +48,4 @@ In priority order:
 | How blocked embedding is detected                  | M3.5      |
 | Mock responses to signing and transaction requests | M4.1      |
 | Which LSP patterns are checked                     | M5.5      |
+| Where the sample apps are hosted (separate origin) | M7.1      |

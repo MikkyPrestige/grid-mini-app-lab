@@ -11,7 +11,8 @@ Tiles are placeholders: mini-apps cannot be loaded yet.
 | Resize a tile | Drag a corner                       | **Width** and **Height** buttons    |
 | Cancel a drag |                                     | Escape                              |
 
-Choose a viewport to see phone, tablet or desktop sizes. Narrow viewports stack tiles.
+Choose a viewport to see phone, tablet or desktop sizes. The phone and tablet choices stack tiles;
+Desktop shows columns. Your window width does not change the layout.
 
 Layouts appear as tabs and are saved in this browser as you work. They do not sync between
 browsers or devices.
