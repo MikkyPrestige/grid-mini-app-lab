@@ -43,3 +43,6 @@ frame messages, configuration, saved data) is validated at runtime.
 
 - The web pages are served without security headers such as a Content Security Policy.
 - Release automation (Changesets) is not set up.
+- The web API client (`apps/web/src/services/api-client.ts`) has no caller while the AI assistant
+  is deferred.
+- The bridge message contracts have no user until the optional diagnostics bridge (M3.3).

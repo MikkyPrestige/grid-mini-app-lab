@@ -15,7 +15,12 @@ export function SamplesPage() {
 }
 
 export function GuidePage() {
-  return <Page title="Guide" text="The user guide has not been written yet." />;
+  return (
+    <Page
+      title="Guide"
+      text="The in-app guide is not written yet. The Grid simulator guide is in the repository, at docs/user/grid-simulator.md."
+    />
+  );
 }
 
 export function NotFoundPage() {

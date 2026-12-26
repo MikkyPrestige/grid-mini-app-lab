@@ -45,7 +45,7 @@ the placement rule can produce.
 
 ## Simulator rules
 
-These are the Lab's choices, to be implemented in M2.3 to M2.6.
+These are the Lab's choices, as implemented.
 
 | Rule               | Value                                                                         |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -63,6 +63,8 @@ The 0.75 ratio rests on one reading at one width. How three and four columns loo
 observed.
 
 ## Known differences
+
+- The real Grid editor has confirm and undo buttons. The Lab saves every change immediately.
 
 - The Lab always applies its own iframe sandbox and ignores a per-item `sandbox`. The observed frames
   had none, so features such as popups or forms may work there and be blocked in the Lab (decided in
